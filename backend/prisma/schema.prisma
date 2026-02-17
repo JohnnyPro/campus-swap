@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  dormRoom  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  items     Item[]
+}
+
+model Item {
+  id          String   @id @default(uuid())
+  title       String
+  description String   @default("")
+  category    Category
+  condition   String
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags        Tag[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId])
+  @@index([category])
+}
+
+model Tag {
+  id    String @id @default(uuid())
+  name  String @unique
+  items Item[]
+}
+
+enum Category {
+  ELECTRONICS
+  BOOKS
+  FURNITURE
+  CLOTHING
+  SPORTS
+  OTHER
+}
